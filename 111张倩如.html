@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#ffafbd">
+    <meta name="description" content="有个问题想问你 💝">
+    <title>张倩茹，有个问题想问你 💝</title>
+    <!-- 样式：零外链，中文字体走系统字体栈 -->
+    <style>
+/* CSS Variables - Will be updated by JavaScript */
+:root {
+    /* Colors */
+    --background-color-1: #ffafbd;
+    --background-color-2: #ffc3a0;
+    --button-color: #ff6b6b;
+    --button-hover: #ff8787;
+    --text-color: #ff4757;
+
+    /* Animations */
+    --float-duration: 15s;
+    --float-distance: 50px;
+    --bounce-speed: 0.5s;
+    --heart-explosion-size: 1.5;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, var(--background-color-1), var(--background-color-2));
+    /* 全中文文案，Google Fonts 的拉丁字体用不上且国内常被墙。
+       直接用系统字体栈：零外链、秒开、中文显示最稳。 */
+    font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei', system-ui, sans-serif;
+    overflow-x: hidden;
+}
+.container {
+    background: rgba(255, 255, 255, 0.9);
+    padding: 2rem;
+    border-radius: 20px;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+    text-align: center;
+    max-width: 600px;
+    margin: 20px;
+    overflow: visible !important;
+    /* 滑块在 overflow:visible 下会撑破卡片、顶出视口并产生横向滚动条。
+       用 box-sizing 收紧内容宽度，使滑块的溢出量落在卡片内。 */
+    box-sizing: border-box;
+    width: calc(100% - 40px);
+}
+
+.floating-elements {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.heart, .bear {
+    position: absolute;
+    font-size: 2rem;
+    animation: float var(--float-duration) linear infinite;
+}
+
+@keyframes float {
+    0% {
+        transform: translateY(100vh) translateX(0);
+    }
+    100% {
+        transform: translateY(-100px) translateX(var(--float-distance));
+    }
+}
+
+.cute-btn {
+    background: var(--button-color);
+    border: none;
+    padding: 10px 20px;
+    margin: 10px;
+    border-radius: 20px;
+    color: white;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: transform 0.3s, background 0.3s;
+}
+
+.cute-btn:hover {
+    transform: scale(1.1);
+    background: var(--button-hover);
+}
+
+.hidden {
+    display: none;
+}
+
+.disabled-btn {
+    opacity: 0.7;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+.secret-answer {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    margin-top: 0;
+    opacity: 0.2;
+    transition: opacity 0.3s;
+    transform: scale(0.7);
+    z-index: 2;
+    animation: subtle-hint 2s infinite alternate;
+    animation-delay: 5s;
+}
+
+.secret-answer .cute-btn {
+    font-size: 0.8rem;
+    padding: 5px 10px;
+}
+
+.secret-answer:hover {
+    opacity: 1;
+    animation: none;
+}
+
+.love-meter {
+    position: relative;
+    width: 100%;
+    margin: 20px auto;
+    overflow: visible;
+    padding: 10px 0;
+}
+
+.love-meter p {
+    font-size: 1.2em;
+    margin: 15px 0;
+    color: var(--text-color);
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.slider {
+    width: 100%;
+    height: 25px;
+    background: linear-gradient(to right, #ff6b6b, #ff8787, #ffb8b8);
+    -webkit-appearance: none;
+    appearance: none;
+    outline: none;
+    position: relative;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(255, 107, 107, 0.2);
+    transition: all 0.3s ease;
+}
+
+.slider:hover {
+    transform: scale(1.02);
+    box-shadow: 0 6px 20px rgba(255, 107, 107, 0.3);
+}
+
+/* Ensure track is visible */
+.slider::-webkit-slider-runnable-track,
+.slider::-moz-range-track {
+    width: 100%;
+    height: 25px;
+    background: linear-gradient(to right, #ff6b6b, #ff8787, #ffb8b8);
+    border-radius: 15px;
+    border: 2px solid rgba(255, 255, 255, 0.5);
+}
+
+/* Ensure thumb is properly styled */
+.slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 35px;
+    height: 35px;
+    background: linear-gradient(135deg, #ff4757, #ff6b6b);
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: 0 2px 10px rgba(255, 71, 87, 0.3);
+    position: relative;
+    z-index: 10;
+    margin-top: -5px;
+    border: 3px solid white;
+    transition: all 0.2s ease;
+}
+
+.slider::-webkit-slider-thumb:hover {
+    transform: scale(1.1);
+    box-shadow: 0 4px 15px rgba(255, 71, 87, 0.4);
+}
+
+.slider::-moz-range-thumb {
+    width: 35px;
+    height: 35px;
+    background: linear-gradient(135deg, #ff4757, #ff6b6b);
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: 0 2px 10px rgba(255, 71, 87, 0.3);
+    position: relative;
+    z-index: 10;
+    border: 3px solid white;
+    transition: all 0.2s ease;
+}
+
+.slider::-moz-range-thumb:hover {
+    transform: scale(1.1);
+    box-shadow: 0 4px 15px rgba(255, 71, 87, 0.4);
+}
+
+#extraLove {
+    color: #ff6b6b;
+    font-weight: bold;
+    animation: bounce 0.5s infinite alternate;
+    display: block;
+    padding: 5px 10px;
+    border-radius: 10px;
+    background: rgba(255, 107, 107, 0.1);
+    text-shadow: 0 2px 4px rgba(255, 71, 87, 0.2);
+    transition: all 0.3s ease;
+    margin-top: 5px;
+}
+
+#extraLove.super-love {
+    background: rgba(255, 107, 107, 0.2);
+    font-size: 1.2em;
+    padding: 8px 15px;
+    box-shadow: 0 4px 15px rgba(255, 71, 87, 0.2);
+}
+
+#loveValue {
+    font-weight: bold;
+    color: #ff4757;
+    font-size: 1.3em;
+    transition: all 0.3s ease;
+}
+
+.love-value-container {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+@keyframes bounce {
+    from {
+        transform: scale(1);
+    }
+    to {
+        transform: scale(1.2);
+    }
+}
+
+.hearts-explosion {
+    font-size: 2rem;
+    animation: explode 1s ease-out forwards;
+    margin-top: 30px;
+}
+
+@keyframes explode {
+    0% {
+        transform: scale(0);
+    }
+    50% {
+        transform: scale(var(--heart-explosion-size));
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+h1, h2 {
+    /* 中文标题用系统黑体，字距略拉开，更有呼吸感 */
+    font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei', system-ui, sans-serif;
+    font-weight: 700;
+    letter-spacing: .04em;
+}
+
+h1 {
+    color: #ff6b6b;
+    margin-bottom: 2rem;
+}
+
+h2 {
+    color: #ff8787;
+}
+
+.super-love {
+    font-size: 1.5em;
+    color: #ff4757;
+    font-weight: bold;
+    transform: scale(1.2);
+    display: inline-block;
+    text-shadow: 2px 2px 4px rgba(255, 71, 87, 0.3);
+}
+
+
+/* 上游把 .celebration-text 同时用于「情话」和「emoji 行」。
+   英文语境下调的 3em 到中文会撑成一大坨，这里按中文重新分级：
+   标题最重，情话退为中号常规字重（像轻声说的一句话），emoji 更小。 */
+.celebration-text {
+    font-size: 1.18rem;
+    color: #d63a52;
+    font-weight: 500;
+    margin: 18px 0 0;
+    animation: none;
+    text-shadow: none;
+    line-height: 1.9;
+    word-break: break-word;
+    letter-spacing: .02em;
+}
+
+/* emoji 行：明显更小，避免喧宾夺主 */
+#celebrationEmojis {
+    font-size: 1.7rem;
+    margin: 12px 0 0;
+    letter-spacing: .12em;
+    animation: none;
+    text-shadow: none;
+}
+
+@keyframes subtle-hint {
+    0% { opacity: 0.2; }
+    100% { opacity: 0.3; }
+}
+
+.music-controls {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 1000;
+}
+
+.music-btn {
+    /* 上游原代码误用了未定义的 --primary-color / --secondary-color，
+       导致按钮背景透明、几乎不可见。此处修正为配置中真实存在的变量。 */
+    background: var(--button-color);
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+
+.music-btn:hover {
+    transform: scale(1.05);
+    background: var(--button-hover);
+}
+
+</style>
+</head>
+<body>
+    <!-- 背景飘浮元素（由 JavaScript 生成） -->
+    <div class="floating-elements"></div>
+
+    <!-- 主体卡片 -->
+    <div class="container">
+        <h1 id="valentineTitle"></h1>
+
+        <!-- 音乐按钮 -->
+        <div id="musicControls" class="music-controls">
+            <button id="musicToggle" class="music-btn" type="button">🎵 点我放音乐</button>
+            <audio id="bgMusic" loop preload="none">
+                <source id="musicSource" type="audio/mpeg">
+            </audio>
+        </div>
+
+        <!-- 第一问 -->
+        <div class="question-section" id="question1">
+            <h2 id="question1Text"></h2>
+            <button class="cute-btn" type="button" onclick="moveButton(this)" id="yesBtn1"></button>
+            <button class="cute-btn" type="button" onclick="moveButton(this)" id="noBtn1"></button>
+            <!-- 右下角隐藏彩蛋按钮 -->
+            <div class="secret-answer">
+                <button class="cute-btn special" type="button" onclick="showNextQuestion(2)" id="secretAnswerBtn"></button>
+            </div>
+        </div>
+
+        <!-- 第二问：爱意计量条 -->
+        <div class="question-section hidden" id="question2">
+            <h2 id="question2Text"></h2>
+            <div class="love-meter">
+                <input type="range" min="0" max="10000" value="100" class="slider" id="loveMeter" aria-label="爱意计量条">
+                <p>
+                    <span class="love-value-container"><span id="startText"></span> (<span id="loveValue">100</span>%)</span>
+                    <span id="extraLove" class="hidden"></span>
+                </p>
+            </div>
+            <button class="cute-btn" type="button" onclick="showNextQuestion(3)" id="nextBtn"></button>
+        </div>
+
+        <!-- 最后一问 -->
+        <div class="question-section hidden" id="question3">
+            <h2 id="question3Text"></h2>
+            <button class="cute-btn final-yes" type="button" onclick="celebrate()" id="yesBtn3"></button>
+            <button class="cute-btn" type="button" onclick="moveButton(this)" id="noBtn3"></button>
+        </div>
+
+        <!-- 告白成功页 -->
+        <div class="celebration hidden" id="celebration">
+            <h2 id="celebrationTitle"></h2>
+            <p class="celebration-text" id="celebrationMessage"></p>
+            <p class="celebration-text" id="celebrationEmojis"></p>
+        </div>
+    </div>
+
+    <script>
+// ============================================
+// 💝 表白网站 · 全部可改内容都在这一个文件 💝
+// 改完保存，刷新页面即可看到效果
+// ============================================
+
+const CONFIG = {
+    // 【必改】她的名字 / 昵称，会显示在标题里
+    // 例："小雨"、"宝宝"、"Zoe"
+    valentineName: "嗯嗯那个张倩茹同学，我是说你嗯嗯啊啊啊啊啊啊",
+
+    // 浏览器标签页标题
+    pageTitle: "有个问题想问你 💝",
+
+    // 背景飘浮的小图案（可从 emojipedia.org 挑自己喜欢的）
+    floatingEmojis: {
+        hearts: ['❤️', '💖', '💝', '💗', '💓'],
+        bears: ['🧸', '🐻']
+    },
+
+    // 三个问题与按钮文案
+    questions: {
+        first: {
+            text: "你喜欢我吗？",
+            yesBtn: "喜欢",
+            noBtn: "不喜欢",
+            // 右下角那个淡淡的隐藏按钮，悬停才会显形
+            secretAnswer: "不是喜欢，是爱你 ❤️"
+        },
+        second: {
+            text: "那你有多喜欢我？",
+            startText: "有这么多！",
+            nextBtn: "继续 ❤️"
+        },
+        // 【必改】把日期改成你们的重要日子
+        third: {
+            text: "做我的女朋友，好吗？🌹",
+            yesBtn: "好呀！",
+            noBtn: "再想想"
+        }
+    },
+
+    // 爱意计量条的文案（滑块拉过头时显示）
+    loveMessages: {
+        extreme: "哇！你这么喜欢我吗 🥰🚀💝",
+        high: "比银河系还远！🚀💝",
+        normal: "还要更多一点点 🥰"
+    },
+
+    // 点「好呀！」之后显示的告白成功页
+    celebration: {
+        title: "太好了，我是全世界最幸运的人！🎉💝💖",
+        message: "现在，来领取你的礼物吧：一个大大的拥抱，和一个深深的吻。",
+        emojis: "🎁💖🤗💝💋❤️💕"
+    },
+
+    // 配色（可直接用 colorhunt.co 挑一组）
+    colors: {
+        backgroundStart: "#ffafbd",   // 渐变起始色
+        backgroundEnd: "#ffc3a0",     // 渐变结束色
+        buttonBackground: "#ff6b6b",  // 按钮颜色
+        buttonHover: "#ff8787",       // 按钮悬停色（比上面略浅）
+        textColor: "#e91e63"          // 文字颜色（注意保持可读）
+    },
+
+    // 动画速度（数值越小越快）
+    animations: {
+        floatDuration: "15s",         // 小爱心飘升一圈的时间，建议 10–20s
+        floatDistance: "50px",        // 飘升时左右摆动幅度，建议 30–70px
+        bounceSpeed: "0.5s",          // 跳动速度，建议 0.3–0.7s
+        heartExplosionSize: 1.5       // 成功页爱心爆炸大小，建议 1.2–2.0
+    },
+
+    // 背景音乐
+    // 默认用网页内置的八音盒旋律——零外链、无版权问题、国内一定能播。
+    // 想换成你们的歌：把 mp3 放到你自己的图床/OSS，把网址填进 musicUrl 即可。
+    music: {
+        enabled: true,
+        autoplay: false,              // 手机浏览器强制要求手动点击才能播放，故默认关闭
+        musicUrl: "",                 // 留空 = 用内置八音盒；填 mp3 网址 = 播放你的歌
+        startText: "🎵 点我放音乐",
+        stopText: "🔇 暂停音乐",
+        volume: 0.5                   // 音量 0.0 ~ 1.0
+    }
+};
+
+// 下面这行不要动
+window.VALENTINE_CONFIG = CONFIG;
+
+</script>
+<script>
+// Update CSS variables from configuration
+function applyTheme() {
+    const config = window.VALENTINE_CONFIG;
+    const root = document.documentElement;
+
+    // Apply colors
+    root.style.setProperty('--background-color-1', config.colors.backgroundStart);
+    root.style.setProperty('--background-color-2', config.colors.backgroundEnd);
+    root.style.setProperty('--button-color', config.colors.buttonBackground);
+    root.style.setProperty('--button-hover', config.colors.buttonHover);
+    root.style.setProperty('--text-color', config.colors.textColor);
+
+    // Apply animation settings
+    root.style.setProperty('--float-duration', config.animations.floatDuration);
+    root.style.setProperty('--float-distance', config.animations.floatDistance);
+    root.style.setProperty('--bounce-speed', config.animations.bounceSpeed);
+    root.style.setProperty('--heart-explosion-size', config.animations.heartExplosionSize);
+}
+
+// Apply theme when the page loads
+window.addEventListener('DOMContentLoaded', applyTheme);
+
+</script>
+<script>
+// 配置来自 config.js
+const config = window.VALENTINE_CONFIG;
+
+// 配置校验
+function validateConfig() {
+    const warnings = [];
+
+    if (!config.valentineName) {
+        warnings.push("还没填她的名字，已使用默认称呼");
+        config.valentineName = "亲爱的";
+    }
+
+    const isValidHex = (hex) => /^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/.test(hex);
+    Object.entries(config.colors).forEach(([key, value]) => {
+        if (!isValidHex(value)) {
+            warnings.push(`颜色 ${key} 格式不对，已用默认值`);
+            config.colors[key] = getDefaultColor(key);
+        }
+    });
+
+    if (parseFloat(config.animations.floatDuration) < 5) {
+        warnings.push("飘浮动画太快，已设为最低 5 秒");
+        config.animations.floatDuration = "5s";
+    }
+
+    if (config.animations.heartExplosionSize < 1 || config.animations.heartExplosionSize > 3) {
+        warnings.push("爱心爆炸大小应在 1 ~ 3 之间，已用默认值");
+        config.animations.heartExplosionSize = 1.5;
+    }
+
+    if (warnings.length > 0) {
+        console.warn("⚠️ 配置提示：");
+        warnings.forEach(w => console.warn("- " + w));
+    }
+}
+
+function getDefaultColor(key) {
+    const defaults = {
+        backgroundStart: "#ffafbd",
+        backgroundEnd: "#ffc3a0",
+        buttonBackground: "#ff6b6b",
+        buttonHover: "#ff8787",
+        textColor: "#e91e63"
+    };
+    return defaults[key];
+}
+
+document.title = config.pageTitle;
+
+window.addEventListener('DOMContentLoaded', () => {
+    validateConfig();
+
+    document.getElementById('valentineTitle').textContent =
+        `${config.valentineName}，我想对你说…`;
+
+    document.getElementById('question1Text').textContent = config.questions.first.text;
+    document.getElementById('yesBtn1').textContent = config.questions.first.yesBtn;
+    document.getElementById('noBtn1').textContent = config.questions.first.noBtn;
+    document.getElementById('secretAnswerBtn').textContent = config.questions.first.secretAnswer;
+
+    document.getElementById('question2Text').textContent = config.questions.second.text;
+    document.getElementById('startText').textContent = config.questions.second.startText;
+    document.getElementById('nextBtn').textContent = config.questions.second.nextBtn;
+
+    document.getElementById('question3Text').textContent = config.questions.third.text;
+    document.getElementById('yesBtn3').textContent = config.questions.third.yesBtn;
+    document.getElementById('noBtn3').textContent = config.questions.third.noBtn;
+
+    createFloatingElements();
+    setupMusicPlayer();
+});
+
+// 背景飘浮元素
+function createFloatingElements() {
+    const container = document.querySelector('.floating-elements');
+    config.floatingEmojis.hearts.forEach(heart => {
+        const div = document.createElement('div');
+        div.innerHTML = heart;
+        div.className = 'heart';
+        setRandomPosition(div);
+        container.appendChild(div);
+    });
+    config.floatingEmojis.bears.forEach(bear => {
+        const div = document.createElement('div');
+        div.innerHTML = bear;
+        div.className = 'bear';
+        setRandomPosition(div);
+        container.appendChild(div);
+    });
+}
+
+function setRandomPosition(element) {
+    element.style.left = Math.random() * 100 + 'vw';
+    element.style.animationDelay = Math.random() * 5 + 's';
+    element.style.animationDuration = 10 + Math.random() * 20 + 's';
+}
+
+// 问题切换
+function showNextQuestion(questionNumber) {
+    document.querySelectorAll('.question-section').forEach(q => q.classList.add('hidden'));
+    document.getElementById('question' + questionNumber).classList.remove('hidden');
+}
+
+// 「不喜欢」按钮逃跑
+function moveButton(button) {
+    const x = Math.random() * (window.innerWidth - button.offsetWidth);
+    const y = Math.random() * (window.innerHeight - button.offsetHeight);
+    button.style.position = 'fixed';
+    button.style.left = x + 'px';
+    button.style.top = y + 'px';
+}
+
+// 爱意计量条
+const loveMeter = document.getElementById('loveMeter');
+const loveValue = document.getElementById('loveValue');
+const extraLove = document.getElementById('extraLove');
+
+function setInitialPosition() {
+    loveMeter.value = 100;
+    loveValue.textContent = 100;
+    loveMeter.style.width = '100%';
+}
+
+loveMeter.addEventListener('input', () => {
+    const value = parseInt(loveMeter.value);
+    loveValue.textContent = value;
+
+    if (value > 100) {
+        extraLove.classList.remove('hidden');
+        // 原版按 window.innerWidth * 0.8 算溢出宽度，手机上会顶出视口。
+        // 这里改为相对容器宽度、上限 25%，保留「爱意溢出」的效果但不产生横向滚动。
+        const meterWidth = loveMeter.parentElement.getBoundingClientRect().width;
+        const overflowPercentage = (value - 100) / 9900;
+        const extraWidth = Math.min(overflowPercentage * meterWidth * 0.25, meterWidth * 0.25);
+        loveMeter.style.width = `calc(100% + ${extraWidth}px)`;
+        loveMeter.style.transition = 'width 0.3s';
+
+        if (value >= 5000) {
+            extraLove.classList.add('super-love');
+            extraLove.textContent = config.loveMessages.extreme;
+        } else if (value > 1000) {
+            extraLove.classList.remove('super-love');
+            extraLove.textContent = config.loveMessages.high;
+        } else {
+            extraLove.classList.remove('super-love');
+            extraLove.textContent = config.loveMessages.normal;
+        }
+    } else {
+        extraLove.classList.add('hidden');
+        extraLove.classList.remove('super-love');
+        loveMeter.style.width = '100%';
+    }
+});
+
+window.addEventListener('DOMContentLoaded', setInitialPosition);
+window.addEventListener('load', setInitialPosition);
+
+// 告白成功
+function celebrate() {
+    document.querySelectorAll('.question-section').forEach(q => q.classList.add('hidden'));
+    document.getElementById('celebration').classList.remove('hidden');
+
+    document.getElementById('celebrationTitle').textContent = config.celebration.title;
+    document.getElementById('celebrationMessage').textContent = config.celebration.message;
+    document.getElementById('celebrationEmojis').textContent = config.celebration.emojis;
+
+    createHeartExplosion();
+}
+
+function createHeartExplosion() {
+    for (let i = 0; i < 50; i++) {
+        const heart = document.createElement('div');
+        const randomHeart = config.floatingEmojis.hearts[
+            Math.floor(Math.random() * config.floatingEmojis.hearts.length)
+        ];
+        heart.innerHTML = randomHeart;
+        heart.className = 'heart';
+        document.querySelector('.floating-elements').appendChild(heart);
+        setRandomPosition(heart);
+    }
+}
+
+// ------------------------------------------------------------
+// 背景音乐：内置八音盒（Web Audio 合成，零外链、无版权）
+// config.music.musicUrl 填了 mp3 网址则优先播那首歌
+// ------------------------------------------------------------
+function createMusicBox(volume) {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return null;
+
+    let ctx = null;
+    let timer = null;
+    let step = 0;
+    let nextTime = 0;
+
+    // 温柔的五声音阶旋律（C4 D4 E4 G4 A4）
+    const melody = [
+        [659.25, 0.5], [783.99, 0.5], [659.25, 1.0],
+        [587.33, 0.5], [523.25, 0.5], [587.33, 1.0],
+        [659.25, 0.5], [783.99, 0.5], [440.00, 0.5],
+        [392.00, 0.5], [329.63, 1.0], [261.63, 1.0]
+    ];
+    const bass = [130.81, 196.00, 164.81, 196.00];
+
+    function note(freq, at, dur, vol, type) {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type || 'sine';
+        osc.frequency.setValueAtTime(freq, at);
+        gain.gain.setValueAtTime(0.0001, at);
+        gain.gain.exponentialRampToValueAtTime(vol, at + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, at + dur * 0.95);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(at);
+        osc.stop(at + dur + 0.02);
+    }
+
+    function schedule() {
+        if (!ctx) return;
+        while (nextTime < ctx.currentTime + 0.5) {
+            const [freq, dur] = melody[step % melody.length];
+            note(freq, nextTime, dur, volume * 0.22);
+            note(freq * 2, nextTime, dur * 0.6, volume * 0.05); // 八度泛音，八音盒质感
+            if (step % 4 === 0) {
+                note(bass[(step / 4) % bass.length | 0], nextTime, 2.0, volume * 0.06, 'triangle');
+            }
+            step++;
+            nextTime += dur;
+        }
+    }
+
+    return {
+        start() {
+            if (!ctx) ctx = new AudioContextClass();
+            if (ctx.state === 'suspended') ctx.resume();
+            if (timer) return;
+            nextTime = ctx.currentTime + 0.06;
+            schedule();
+            timer = setInterval(schedule, 120);
+        },
+        stop() {
+            if (timer) { clearInterval(timer); timer = null; }
+            if (ctx && ctx.state === 'running') ctx.suspend();
+        }
+    };
+}
+
+function setupMusicPlayer() {
+    const musicControls = document.getElementById('musicControls');
+    const musicToggle = document.getElementById('musicToggle');
+    const bgMusic = document.getElementById('bgMusic');
+    const musicSource = document.getElementById('musicSource');
+
+    if (!config.music.enabled) {
+        musicControls.style.display = 'none';
+        return;
+    }
+
+    const url = (config.music.musicUrl || '').trim();
+    const useOwnMusic = url.length > 0;
+    let musicBox = null;
+
+    if (useOwnMusic) {
+        musicSource.src = url;
+        bgMusic.volume = config.music.volume || 0.5;
+        bgMusic.load();
+    } else {
+        musicBox = createMusicBox(config.music.volume || 0.5);
+    }
+
+    let playing = false;
+
+    function start() {
+        if (useOwnMusic) {
+            const promise = bgMusic.play();
+            if (promise && promise.catch) {
+                promise.catch(() => {
+                    musicToggle.textContent = '点我放音乐';
+                });
+            }
+        } else if (musicBox) {
+            musicBox.start();
+        }
+        playing = true;
+        musicToggle.textContent = config.music.stopText;
+    }
+
+    function stop() {
+        if (useOwnMusic) bgMusic.pause();
+        else if (musicBox) musicBox.stop();
+        playing = false;
+        musicToggle.textContent = config.music.startText;
+    }
+
+    musicToggle.addEventListener('click', () => {
+        if (playing) stop(); else start();
+    });
+
+    // 只有 mp3 才可能自动播放；八音盒必须等用户点击（浏览器策略）
+    if (config.music.autoplay && useOwnMusic) {
+        setTimeout(() => {
+            const promise = bgMusic.play();
+            if (promise && promise.catch) promise.catch(() => {});
+        }, 300);
+    }
+}
+
+</script>
+</body>
+</html>
